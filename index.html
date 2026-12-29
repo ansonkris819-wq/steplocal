@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StepLocal — 100% Offline SOP &amp; Visual Guide Chrome Extension</title>
+  <meta name="description" content="Create step-by-step visual SOPs and tutorials directly in Chrome. 100% local &amp; offline, built-in privacy blur, export to Markdown, HTML, or PDF. One-time purchase, no subscription." />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --border: #262e42;
+      --text: #f3f6fc;
+      --muted: #9aa6c1;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --green: #34d399;
+      --red: #f87171;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 13, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 18px; color: var(--text);
+    }
+    .brand-badge {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #0b0d12;
+    }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .nav-links { display: flex; gap: 20px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    @media (max-width: 720px) { .nav-links { display: none; } }
+
+    .lang-switch {
+      display: inline-flex; align-items: center;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 3px; gap: 2px;
+    }
+    .lang-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 5px 10px;
+      border-radius: 6px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: var(--accent); color: #fff;
+    }
+
+    /* Hero */
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(124, 92, 255, 0.14);
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      color: #c4b5fd; font-size: 13px; font-weight: 600;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(30px, 4.8vw, 50px);
+      line-height: 1.18; letter-spacing: -0.02em;
+      max-width: 840px; margin: 0 auto 18px;
+    }
+    .hero p {
+      font-size: 17px; color: var(--muted);
+      max-width: 660px; margin: 0 auto 30px;
+    }
+    .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 13px 24px; border-radius: 10px; font-weight: 600; font-size: 15px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff; box-shadow: 0 8px 24px rgba(124, 92, 255, 0.3);
+    }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .trust-note { margin-top: 16px; font-size: 13px; color: var(--muted); }
+
+    /* Product Preview Mockup */
+    .preview-wrap {
+      margin: 44px auto 0; max-width: 860px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      text-align: left;
+    }
+    .preview-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; background: var(--surface-2);
+      border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted);
+      gap: 10px; flex-wrap: wrap;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #374151; }
+    .preview-grid {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 0;
+    }
+    @media (max-width: 720px) { .preview-grid { grid-template-columns: 1fr; } }
+    .preview-canvas {
+      padding: 24px; border-right: 1px solid var(--border);
+      background: radial-gradient(circle at top left, rgba(124, 92, 255, 0.08), transparent 60%);
+    }
+    @media (max-width: 720px) { .preview-canvas { border-right: none; border-bottom: 1px solid var(--border); } }
+    .mock-card {
+      background: #0f131d; border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px; position: relative;
+    }
+    .mock-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .mock-input {
+      background: #1a2234; border: 1px solid #2b354f; border-radius: 6px;
+      padding: 8px 12px; font-size: 13px; color: var(--muted); width: 100%; margin-bottom: 12px;
+    }
+    .blur-bar {
+      display: inline-block; width: 130px; height: 14px; border-radius: 4px;
+      background: repeating-linear-gradient(45deg, #475569, #475569 4px, #334155 4px, #334155 8px);
+      vertical-align: middle; margin-left: 8px;
+    }
+    .highlight-btn {
+      display: inline-block; padding: 8px 16px; border-radius: 7px;
+      background: #2563eb; color: #fff; font-size: 13px; font-weight: 600;
+      outline: 3px solid var(--red); outline-offset: 4px; position: relative;
+    }
+    .step-badge {
+      position: absolute; top: -14px; right: -14px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--red); color: #fff; font-size: 12px; font-weight: 800;
+      display: grid; place-items: center;
+    }
+    .preview-side { padding: 22px; }
+    .step-item {
+      padding: 10px 12px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      margin-bottom: 10px; font-size: 13px;
+    }
+    .step-item strong { color: #c4b5fd; }
+    .export-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .chip {
+      font-size: 12px; padding: 4px 10px; border-radius: 6px;
+      background: rgba(52, 211, 153, 0.12); color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    /* Sections */
+    section { padding: 64px 0; border-top: 1px solid rgba(38, 46, 66, 0.55); }
+    h2 { font-size: 28px; margin-bottom: 12px; letter-spacing: -0.01em; }
+    .section-sub { color: var(--muted); margin-bottom: 32px; max-width: 640px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 780px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; max-width: 780px; }
+    @media (max-width: 720px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+    }
+    .price-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(124, 92, 255, 0.12), var(--surface) 45%);
+    }
+    .price-tag { font-size: 40px; font-weight: 800; margin: 12px 0 4px; }
+    .price-old { font-size: 18px; color: var(--muted); text-decoration: line-through; font-weight: 500; margin-left: 8px; }
+    .price-desc { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .checklist { list-style: none; margin-bottom: 22px; }
+    .checklist li { font-size: 14px; margin-bottom: 8px; color: #dbe3f4; }
+    .checklist li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+
+    /* Legal */
+    .legal-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .legal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+    }
+    .legal-box h3 { font-size: 18px; margin-bottom: 10px; }
+    .legal-box p, .legal-box li { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .legal-box ul { padding-left: 20px; }
+
+    footer {
+      padding: 36px 0; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted);
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-badge">SL</div>
+        <span>StepLocal</span>
+      </div>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#features" data-i18n="nav_features">Features</a>
+          <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+          <a href="#privacy" data-i18n="nav_privacy">Privacy</a>
+          <a href="#terms" data-i18n="nav_terms">Terms</a>
+          <a href="#refund" data-i18n="nav_refund">Refunds</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-zh" onclick="setLang('zh')">中文</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top: none;">
+      <div class="container">
+        <div class="pill" data-i18n="hero_pill">Chrome MV3 Extension · 100% Offline · One-Time Purchase</div>
+        <h1 data-i18n="hero_title">Turn any browser workflow into a clean SOP guide — without uploading a single screenshot.</h1>
+        <p data-i18n="hero_desc">StepLocal captures clicks, draws numbered highlights, blurs sensitive fields, and exports ready-to-share Markdown, HTML, or PDF guides right inside Chrome. Pay once, own it forever.</p>
+        <div class="cta-row">
+          <a href="#pricing" class="btn btn-primary" data-i18n="cta_primary">Get StepLocal Pro — $5 One-Time</a>
+          <a href="#features" class="btn btn-secondary" data-i18n="cta_secondary">See How It Works</a>
+        </div>
+        <div class="trust-note" data-i18n="trust_note">Zero cloud uploads · Zero monthly subscription · Built for ops, support, IT &amp; agencies</div>
+
+        <div class="preview-wrap">
+          <div class="preview-bar">
+            <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <span data-i18n="mock_bar">StepLocal v1.2 · Local IndexedDB Session (0 bytes uploaded)</span>
+            <span data-i18n="mock_rec">● Recording</span>
+          </div>
+          <div class="preview-grid">
+            <div class="preview-canvas">
+              <div class="mock-card">
+                <div class="mock-row">
+                  <strong style="font-size:14px;" data-i18n="mock_portal">Customer Billing Portal</strong>
+                  <span style="font-size:12px;color:var(--green);" data-i18n="mock_blur_badge">Auto-blur active</span>
+                </div>
+                <div class="mock-input"><span data-i18n="mock_pw">Account Password:</span> <span class="blur-bar"></span></div>
+                <div class="mock-input"><span data-i18n="mock_key">API Secret Key:</span> <span class="blur-bar"></span></div>
+                <div style="margin-top:16px;">
+                  <span class="highlight-btn"><span data-i18n="mock_btn">Export Invoice CSV</span> <span class="step-badge">2</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="preview-side">
+              <div style="font-size:13px;font-weight:700;margin-bottom:10px;" data-i18n="mock_steps_title">Captured Steps</div>
+              <div class="step-item" data-i18n="mock_step1"><strong>Step 1:</strong> Open Billing Settings page</div>
+              <div class="step-item" data-i18n="mock_step2"><strong>Step 2:</strong> Click <em>Export Invoice CSV</em> (passwords auto-blurred)</div>
+              <div class="step-item" data-i18n="mock_step3"><strong>Step 3:</strong> Edit step title or brush extra blur areas</div>
+              <div class="export-chips">
+                <span class="chip">Markdown (.md)</span>
+                <span class="chip" data-i18n="chip_html">Single-File HTML</span>
+                <span class="chip" data-i18n="chip_pdf">Print / Save PDF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2 data-i18n="feat_title">Why teams switch from $20–$40/mo SaaS tools to StepLocal</h2>
+        <p class="section-sub" data-i18n="feat_sub">Designed for internal dashboards, admin panels, and client portals where cloud screen-recording tools are blocked or overpriced.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-i18n="f1_title">100% Local &amp; Offline Privacy</h3>
+            <p data-i18n="f1_desc">All screenshots, step titles, and annotations stay in your browser's local IndexedDB storage. Nothing is ever uploaded to external servers.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f2_title">Automatic Click &amp; Blur Capture</h3>
+            <p data-i18n="f2_desc">Start recording with one click. StepLocal highlights each clicked element with numbered red boxes and automatically blurs password inputs.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f3_title">Instant Clean Exports</h3>
+            <p data-i18n="f3_desc">Export clean, white-label SOPs to Markdown, standalone HTML, or print-ready PDF in one click — ready for Notion, Confluence, or email.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <h2 data-i18n="price_title">Simple, one-time pricing</h2>
+        <p class="section-sub" data-i18n="price_sub">No recurring monthly fees. Instant license key delivery immediately after checkout.</p>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <h3 data-i18n="plan1_name">Starter (Free)</h3>
+            <div class="price-tag">$0</div>
+            <div class="price-desc" data-i18n="plan1_desc">Try local SOP recording right in Chrome</div>
+            <ul class="checklist">
+              <li data-i18n="p1_1">100% local Chrome MV3 capture</li>
+              <li data-i18n="p1_2">Up to 5 steps per guide</li>
+              <li data-i18n="p1_3">Built-in password field auto-blur</li>
+              <li data-i18n="p1_4">HTML preview export</li>
+            </ul>
+            <a href="mailto:ansonkris819@gmail.com?subject=StepLocal%20Starter" class="btn btn-secondary" style="width:100%;" data-i18n="plan1_cta">Coming to Chrome Web Store</a>
+          </div>
+          <div class="price-card featured">
+            <h3 data-i18n="plan2_name">StepLocal Pro (Lifetime)</h3>
+            <div class="price-tag">$5 <span class="price-old">$9.9</span></div>
+            <div class="price-desc" data-i18n="plan2_desc">Launch offer · One-time payment · Up to 3 devices</div>
+            <ul class="checklist">
+              <li data-i18n="p2_1">Unlimited steps &amp; cross-page recording</li>
+              <li data-i18n="p2_2">Manual privacy brush &amp; red-box editor</li>
+              <li data-i18n="p2_3">White-label Markdown, HTML &amp; PDF export</li>
+              <li data-i18n="p2_4">1 year of v1.x updates included</li>
+              <li data-i18n="p2_5">14-day no-questions-asked refund</li>
+            </ul>
+            <a href="mailto:ansonkris819@gmail.com?subject=StepLocal%20Pro%20Early%20Access" class="btn btn-primary" style="width:100%;" data-i18n="plan2_cta">Buy StepLocal Pro ($5)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="legal">
+      <div class="container legal-grid">
+        <div class="legal-box" id="privacy">
+          <h3 data-i18n="priv_title">Privacy Policy</h3>
+          <p data-i18n="priv_date"><strong>Effective Date:</strong> December 29, 2026</p>
+          <p data-i18n="priv_intro">StepLocal is built with a strict local-first architecture. All captured screenshots, step text, redactions, and exported documents are processed and stored exclusively inside your local Chrome browser (IndexedDB and local storage).</p>
+          <ul>
+            <li data-i18n="priv_1"><strong>No Cloud Upload:</strong> StepLocal never transmits your screenshots, browsing history, or page content to our servers or third-party AI APIs.</li>
+            <li data-i18n="priv_2"><strong>Minimal Permissions:</strong> StepLocal uses on-demand Chrome permissions strictly when you start a recording session.</li>
+            <li data-i18n="priv_3"><strong>License Verification:</strong> When activating StepLocal Pro, only your license key and a non-personal device instance label are sent to our payment partner (Creem) to verify license validity.</li>
+          </ul>
+        </div>
+
+        <div class="legal-box" id="terms">
+          <h3 data-i18n="terms_title">Terms of Service</h3>
+          <p data-i18n="terms_intro">By purchasing or using StepLocal, you receive a non-exclusive, non-transferable license to use the software on up to 3 Chrome browser instances per license key.</p>
+          <ul>
+            <li data-i18n="terms_1"><strong>One-Time Purchase:</strong> Your license covers the current major version (v1.x) permanently, including 1 year of feature and compatibility updates.</li>
+            <li data-i18n="terms_2"><strong>Permitted Use:</strong> You may use StepLocal for personal, internal business, and client documentation purposes. Reselling or redistributing license keys is prohibited.</li>
+            <li data-i18n="terms_3"><strong>Merchant of Record:</strong> Payments, invoicing, and global sales tax/VAT handling are processed securely by Creem.</li>
+          </ul>
+        </div>
+
+        <div class="legal-box" id="refund">
+          <h3 data-i18n="refund_title">Refund Policy &amp; Support</h3>
+          <p data-i18n="refund_1"><strong>14-Day Money-Back Guarantee:</strong> If StepLocal does not fit your workflow for any reason within 14 days of purchase, email <a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a> with your order number or license key for a full refund — no questions asked.</p>
+          <p data-i18n="refund_2"><strong>Support Contact:</strong> <a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a> (typical response within 24–48 hours).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span data-i18n="footer_copy">© 2026 StepLocal. All rights reserved.</span>
+      <span data-i18n="footer_support">Support: <a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      en: {
+        page_title: "StepLocal — 100% Offline SOP & Visual Guide Chrome Extension",
+        nav_features: "Features",
+        nav_pricing: "Pricing",
+        nav_privacy: "Privacy",
+        nav_terms: "Terms",
+        nav_refund: "Refunds",
+        hero_pill: "Chrome MV3 Extension · 100% Offline · One-Time Purchase",
+        hero_title: "Turn any browser workflow into a clean SOP guide — without uploading a single screenshot.",
+        hero_desc: "StepLocal captures clicks, draws numbered highlights, blurs sensitive fields, and exports ready-to-share Markdown, HTML, or PDF guides right inside Chrome. Pay once, own it forever.",
+        cta_primary: "Get StepLocal Pro — $5 One-Time",
+        cta_secondary: "See How It Works",
+        trust_note: "Zero cloud uploads · Zero monthly subscription · Built for ops, support, IT & agencies",
+        mock_bar: "StepLocal v1.2 · Local IndexedDB Session (0 bytes uploaded)",
+        mock_rec: "● Recording",
+        mock_portal: "Customer Billing Portal",
+        mock_blur_badge: "Auto-blur active",
+        mock_pw: "Account Password:",
+        mock_key: "API Secret Key:",
+        mock_btn: "Export Invoice CSV",
+        mock_steps_title: "Captured Steps",
+        mock_step1: "<strong>Step 1:</strong> Open Billing Settings page",
+        mock_step2: "<strong>Step 2:</strong> Click <em>Export Invoice CSV</em> (passwords auto-blurred)",
+        mock_step3: "<strong>Step 3:</strong> Edit step title or brush extra blur areas",
+        chip_html: "Single-File HTML",
+        chip_pdf: "Print / Save PDF",
+        feat_title: "Why teams switch from $20–$40/mo SaaS tools to StepLocal",
+        feat_sub: "Designed for internal dashboards, admin panels, and client portals where cloud screen-recording tools are blocked or overpriced.",
+        f1_title: "100% Local & Offline Privacy",
+        f1_desc: "All screenshots, step titles, and annotations stay in your browser's local IndexedDB storage. Nothing is ever uploaded to external servers.",
+        f2_title: "Automatic Click & Blur Capture",
+        f2_desc: "Start recording with one click. StepLocal highlights each clicked element with numbered red boxes and automatically blurs password inputs.",
+        f3_title: "Instant Clean Exports",
+        f3_desc: "Export clean, white-label SOPs to Markdown, standalone HTML, or print-ready PDF in one click — ready for Notion, Confluence, or email.",
+        price_title: "Simple, one-time pricing",
+        price_sub: "No recurring monthly fees. Instant license key delivery immediately after checkout.",
+        plan1_name: "Starter (Free)",
+        plan1_desc: "Try local SOP recording right in Chrome",
+        p1_1: "100% local Chrome MV3 capture",
+        p1_2: "Up to 5 steps per guide",
+        p1_3: "Built-in password field auto-blur",
+        p1_4: "HTML preview export",
+        plan1_cta: "Coming to Chrome Web Store",
+        plan2_name: "StepLocal Pro (Lifetime)",
+        plan2_desc: "Launch offer · One-time payment · Up to 3 devices",
+        p2_1: "Unlimited steps & cross-page recording",
+        p2_2: "Manual privacy brush & red-box editor",
+        p2_3: "White-label Markdown, HTML & PDF export",
+        p2_4: "1 year of v1.x updates included",
+        p2_5: "14-day no-questions-asked refund",
+        plan2_cta: "Buy StepLocal Pro ($5)",
+        priv_title: "Privacy Policy",
+        priv_date: "<strong>Effective Date:</strong> December 29, 2026",
+        priv_intro: "StepLocal is built with a strict local-first architecture. All captured screenshots, step text, redactions, and exported documents are processed and stored exclusively inside your local Chrome browser (IndexedDB and local storage).",
+        priv_1: "<strong>No Cloud Upload:</strong> StepLocal never transmits your screenshots, browsing history, or page content to our servers or third-party AI APIs.",
+        priv_2: "<strong>Minimal Permissions:</strong> StepLocal uses on-demand Chrome permissions strictly when you start a recording session.",
+        priv_3: "<strong>License Verification:</strong> When activating StepLocal Pro, only your license key and a non-personal device instance label are sent to our payment partner (Creem) to verify license validity.",
+        terms_title: "Terms of Service",
+        terms_intro: "By purchasing or using StepLocal, you receive a non-exclusive, non-transferable license to use the software on up to 3 Chrome browser instances per license key.",
+        terms_1: "<strong>One-Time Purchase:</strong> Your license covers the current major version (v1.x) permanently, including 1 year of feature and compatibility updates.",
+        terms_2: "<strong>Permitted Use:</strong> You may use StepLocal for personal, internal business, and client documentation purposes. Reselling or redistributing license keys is prohibited.",
+        terms_3: "<strong>Merchant of Record:</strong> Payments, invoicing, and global sales tax/VAT handling are processed securely by Creem.",
+        refund_title: "Refund Policy & Support",
+        refund_1: '<strong>14-Day Money-Back Guarantee:</strong> If StepLocal does not fit your workflow for any reason within 14 days of purchase, email <a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a> with your order number or license key for a full refund — no questions asked.',
+        refund_2: '<strong>Support Contact:</strong> <a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a> (typical response within 24–48 hours).',
+        footer_copy: "© 2026 StepLocal. All rights reserved.",
+        footer_support: 'Support: <a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a>'
+      },
+      zh: {
+        page_title: "StepLocal — 100% 离线网页操作教程 / SOP 生成 Chrome 插件",
+        nav_features: "核心功能",
+        nav_pricing: "买断定价",
+        nav_privacy: "隐私政策",
+        nav_terms: "服务条款",
+        nav_refund: "退款与支持",
+        hero_pill: "Chrome MV3 插件 · 100% 本地离线 · 一次买断无订阅",
+        hero_title: "一键把网页操作变成清爽图文教程，一张截图都不上传云端。",
+        hero_desc: "StepLocal 在 Chrome 本地自动记录点击步骤、画红框标号、给密码和敏感信息打码，一键导出 Markdown、单文件 HTML 或 PDF。买断一次，永久使用。",
+        cta_primary: "获取 StepLocal Pro — $5 首发买断",
+        cta_secondary: "查看工作原理",
+        trust_note: "零云端上传 · 告别每月订阅费 · 专为运营、客服、IT 培训与外包团队打造",
+        mock_bar: "StepLocal v1.2 · 浏览器本地 IndexedDB 存储（0 字节上传）",
+        mock_rec: "● 录制中",
+        mock_portal: "客户账单后台",
+        mock_blur_badge: "敏感字段自动打码已开启",
+        mock_pw: "登录密码：",
+        mock_key: "API 密钥：",
+        mock_btn: "导出账单 CSV",
+        mock_steps_title: "已自动捕获步骤",
+        mock_step1: "<strong>第 1 步：</strong>打开账单设置页面",
+        mock_step2: "<strong>第 2 步：</strong>点击 <em>导出账单 CSV</em>（密码区已自动打码）",
+        mock_step3: "<strong>第 3 步：</strong>自由修改步骤说明，或手涂额外马赛克",
+        chip_html: "单文件 HTML",
+        chip_pdf: "打印 / 导出 PDF",
+        feat_title: "为什么越来越多团队放弃每月 $20–$40 的订阅工具？",
+        feat_sub: "专为公司内网后台、财务系统和客户后台设计——既不用担心截图传云端泄密，也不用每个月交冤枉订阅费。",
+        f1_title: "100% 本地离线，隐私零上传",
+        f1_desc: "所有截图、步骤文字和打码记录全部保存在你自己的 Chrome 本地存储里，绝不上传到任何外部服务器或第三方 AI 接口。",
+        f2_title: "自动红框标号 + 密码自动打码",
+        f2_desc: "点一下开始录制，每次点击自动截图并画好红框编号；遇到密码框和敏感输入区自动加马赛克，还支持手动补涂。",
+        f3_title: "一键导出无水印干净文档",
+        f3_desc: "支持一键导出 Markdown、独立 HTML 网页或打印级 PDF，直接贴进飞书、Notion、Confluence 或发给客户。",
+        price_title: "透明一次买断，没有月费套路",
+        price_sub: "付款后立刻自动发放激活码，无需注册账号，不绑月扣。",
+        plan1_name: "基础体验版（免费）",
+        plan1_desc: "直接在 Chrome 里零门槛体验本地录制",
+        p1_1: "100% 本地 Chrome MV3 离线录制",
+        p1_2: "单份教程支持最多 5 个步骤",
+        p1_3: "自带密码输入框自动打码",
+        p1_4: "支持 HTML 预览导出",
+        plan1_cta: "即将上架 Chrome 网上应用店",
+        plan2_name: "StepLocal Pro（永久买断）",
+        plan2_desc: "首发特惠 · 一次性买断 · 最多激活 3 台设备",
+        p2_1: "不限步骤数，支持跨页面连续录制",
+        p2_2: "手动马赛克涂抹 + 红框文字自由编辑",
+        p2_3: "无水印导出 Markdown / 单文件 HTML / PDF",
+        p2_4: "含 1 年 v1.x 功能与兼容更新",
+        p2_5: "14 天无理由全额退款保障",
+        plan2_cta: "立即买断 StepLocal Pro（$5）",
+        priv_title: "隐私政策（Privacy Policy）",
+        priv_date: "<strong>生效日期：</strong>2026 年 12 月 29 日",
+        priv_intro: "StepLocal 采用严格的本地优先架构。你录制的所有网页截图、步骤文本、打码区域与导出文档，全部仅在你的本地 Chrome 浏览器（IndexedDB 与本地存储）中处理和保存。",
+        priv_1: "<strong>绝不上传云端：</strong>StepLocal 不会把你的任何截图、浏览记录或页面内容发送到我们的服务器或任何第三方 AI 接口。",
+        priv_2: "<strong>最小权限原则：</strong>仅在你主动点击开始录制时按需申请标签页权限，不常驻后台监听无关网页。",
+        priv_3: "<strong>激活码校验：</strong>仅在激活 Pro 授权时，将你的激活码与非个人设备标识发送给支付合作方 Creem 进行有效性核验。",
+        terms_title: "服务条款（Terms of Service）",
+        terms_intro: "购买或使用 StepLocal 后，你将获得非独占、不可转让的软件使用许可，每枚激活码最多可在 3 台 Chrome 浏览器实例上激活使用。",
+        terms_1: "<strong>一次买断：</strong>当前大版本（v1.x）永久可用，并包含自购买日起 1 年的功能与浏览器兼容更新。",
+        terms_2: "<strong>使用范围：</strong>可用于个人、企业内部培训及客户交付文档制作；禁止转售或公开分发激活码。",
+        terms_3: "<strong>收款与税务：</strong>订单支付、发票与全球合规税费均由记录商户（Merchant of Record）Creem 安全处理。",
+        refund_title: "退款政策与技术支持",
+        refund_1: '<strong>14 天无理由退款：</strong>购买后 14 天内如因任何原因觉得不合适，只需将订单号或激活码发送至 <a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a>，我们将全额退款。',
+        refund_2: '<strong>客服联系邮箱：</strong><a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a>（通常 24–48 小时内回复）。',
+        footer_copy: "© 2026 StepLocal. 保留所有权利。",
+        footer_support: '技术支持：<a href="mailto:ansonkris819@gmail.com">ansonkris819@gmail.com</a>'
+      }
+    };
+
+    function setLang(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.title = dict.page_title;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      });
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-zh").classList.toggle("active", lang === "zh");
+      try { localStorage.setItem("steplocal_lang", lang); } catch (_) {}
+    }
+
+    (function initLang() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("lang");
+      let saved = null;
+      try { saved = localStorage.getItem("steplocal_lang"); } catch (_) {}
+      const lang = (q === "zh" || q === "en") ? q : (saved === "zh" || saved === "en" ? saved : "en");
+      setLang(lang);
+    })();
+  </script>
+</body>
+</html>
